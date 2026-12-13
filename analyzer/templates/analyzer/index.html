@@ -1,0 +1,217 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TextSage — NLP Text Analyzer &amp; Spell Checker</title>
+    <link rel="stylesheet" href="{% static 'analyzer/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="8" y1="13" x2="16" y2="13"/>
+                        <line x1="8" y1="17" x2="13" y2="17"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title-row">
+                        <h1 class="brand-name">TextSage</h1>
+                        <span class="brand-badge">NLP Text Analyzer</span>
+                    </div>
+                    <p class="brand-subtitle">NLP Text Analyzer &amp; Spell Checker</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content" data-has-submitted="{% if has_submitted %}true{% else %}false{% endif %}" data-reset-url="{% url 'analyzer:index' %}">
+        <!-- Input Section -->
+        <section class="card input-card" aria-labelledby="input-heading">
+            <div class="card-header">
+                <div>
+                    <h2 id="input-heading" class="card-title">Input Text</h2>
+                    <p class="card-description">Paste or write English text below to run statistics, tokenization, frequency analysis, spell checking, and cleaning.</p>
+                </div>
+            </div>
+
+            <form method="post" action="{% url 'analyzer:index' %}" class="analyzer-form" id="analyzer-form">
+                {% csrf_token %}
+                <div class="textarea-wrapper">
+                    <label for="text-input" class="sr-only">Text to analyze</label>
+                    <textarea
+                        id="text-input"
+                        name="text"
+                        rows="7"
+                        class="text-input"
+                        placeholder="Paste or type your text here... (e.g., I am studing natural languge processing. NLP is intersting and NLP is useful!)"
+                    >{{ input_text }}</textarea>
+                </div>
+
+                <div class="form-footer">
+                    <div class="char-counter" aria-live="polite">
+                        <span id="char-count">{{ input_text|length }}</span> characters
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" id="clear-btn" class="btn btn-secondary">Clear</button>
+                        <button type="submit" class="btn btn-primary">Analyze Text</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        {% if is_empty_submission %}
+            <section class="card notice-card notice-warning" role="alert">
+                <h2 class="notice-title">No text provided</h2>
+                <p class="notice-text">Please enter or paste some text in the input area above, then click <strong>Analyze Text</strong>.</p>
+            </section>
+        {% elif not has_submitted %}
+            <section class="card notice-card notice-info" id="empty-state">
+                <h2 class="notice-title">Ready to analyze your text</h2>
+                <p class="notice-text">Paste a paragraph, essay, or notes above and click <strong>Analyze Text</strong> to view text statistics, word tokens, word frequencies, spell-check suggestions, and cleaned text.</p>
+            </section>
+        {% endif %}
+
+        {% if analysis %}
+            <!-- Statistics Section -->
+            <section class="stats-section" aria-labelledby="stats-heading">
+                <h2 id="stats-heading" class="section-heading">Text Statistics</h2>
+                <div class="stats-grid">
+                    <div class="card stat-card">
+                        <span class="stat-label">Total Words</span>
+                        <span class="stat-value">{{ analysis.statistics.total_words }}</span>
+                    </div>
+                    <div class="card stat-card">
+                        <span class="stat-label">Total Sentences</span>
+                        <span class="stat-value">{{ analysis.statistics.total_sentences }}</span>
+                    </div>
+                    <div class="card stat-card">
+                        <span class="stat-label">Characters (with spaces)</span>
+                        <span class="stat-value">{{ analysis.statistics.total_characters_with_spaces }}</span>
+                    </div>
+                    <div class="card stat-card">
+                        <span class="stat-label">Characters (without spaces)</span>
+                        <span class="stat-value">{{ analysis.statistics.total_characters_without_spaces }}</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="dashboard-grid">
+                <!-- Spell Checker Section -->
+                <section class="card result-card" aria-labelledby="spellcheck-heading">
+                    <div class="card-header">
+                        <h2 id="spellcheck-heading" class="card-title">Spell Checker &amp; Suggestions</h2>
+                        <span class="count-pill">{{ analysis.misspelled_words|length }} issue{{ analysis.misspelled_words|length|pluralize }}</span>
+                    </div>
+
+                    {% if analysis.misspelled_words %}
+                        <p class="section-note">Detected misspelled words with top correction candidates ranked by Levenshtein minimum edit distance:</p>
+                        <ul class="spell-list">
+                            {% for word, suggestions in analysis.spelling_suggestions.items %}
+                                <li class="spell-item">
+                                    <div class="spell-word-row">
+                                        <span class="misspelled-badge">{{ word }}</span>
+                                    </div>
+                                    <div class="suggestions-row">
+                                        {% if suggestions %}
+                                            <span class="suggestions-label">Suggestions:</span>
+                                            <div class="suggestion-chips">
+                                                {% for item in suggestions %}
+                                                    <span class="suggestion-chip">
+                                                        {{ item.word }}
+                                                        <span class="distance-tag" title="Levenshtein edit distance">d={{ item.edit_distance }}</span>
+                                                    </span>
+                                                {% endfor %}
+                                            </div>
+                                        {% else %}
+                                            <span class="no-suggestions">No dictionary suggestions available.</span>
+                                        {% endif %}
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="status-banner status-success">
+                            <strong>No spelling mistakes found.</strong> All checked English words appear correctly spelled.
+                        </div>
+                    {% endif %}
+                </section>
+
+                <!-- Word Frequency Section -->
+                <section class="card result-card" aria-labelledby="frequency-heading">
+                    <div class="card-header">
+                        <h2 id="frequency-heading" class="card-title">Word Frequency</h2>
+                        <span class="count-pill">{{ analysis.word_frequency|length }} unique</span>
+                    </div>
+
+                    {% if analysis.word_frequency %}
+                        <div class="table-scroll">
+                            <table class="freq-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">#</th>
+                                        <th scope="col">Word (lowercase)</th>
+                                        <th scope="col" class="num-col">Count</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for word, count in analysis.word_frequency.items %}
+                                        <tr>
+                                            <td class="rank-col">{{ forloop.counter }}</td>
+                                            <td class="word-col"><code>{{ word }}</code></td>
+                                            <td class="num-col"><span class="freq-badge">{{ count }}</span></td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="muted-empty">No word tokens found to count.</p>
+                    {% endif %}
+                </section>
+
+                <!-- Tokenization Section -->
+                <section class="card result-card" aria-labelledby="tokens-heading">
+                    <div class="card-header">
+                        <h2 id="tokens-heading" class="card-title">Tokenization</h2>
+                        <span class="count-pill">{{ analysis.tokens|length }} token{{ analysis.tokens|length|pluralize }}</span>
+                    </div>
+                    <p class="section-note">Extracted word tokens preserving original casing:</p>
+                    {% if analysis.tokens %}
+                        <div class="token-list">
+                            {% for token in analysis.tokens %}
+                                <span class="token-chip">{{ token }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="muted-empty">No word tokens extracted.</p>
+                    {% endif %}
+                </section>
+
+                <!-- Text Cleaning Section -->
+                <section class="card result-card" aria-labelledby="cleaning-heading">
+                    <div class="card-header">
+                        <h2 id="cleaning-heading" class="card-title">Cleaned Text</h2>
+                        <span class="count-pill">Normalized</span>
+                    </div>
+                    <p class="section-note">Special symbols removed and whitespace normalized without altering your original input above:</p>
+                    <div class="cleaned-output" id="cleaned-text-output">{{ analysis.cleaned_text }}</div>
+                </section>
+            </div>
+        {% endif %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>TextSage &mdash; NLP Text Analyzer &amp; Spell Checker</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'analyzer/script.js' %}"></script>
+</body>
+</html>
