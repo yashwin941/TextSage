@@ -1,18 +1,29 @@
-# TextSage — NLP Text Analyzer & Spell Checker
+# TextSage — NLP Text Analyzer, Spell Checker, Scam Detector & Sentiment Analyzer
 
-**TextSage** is a web-based Natural Language Processing (NLP) text analysis and spell-checking application built with Django and Python. Designed as a college NLP project, it provides an interactive, clean dashboard where users can paste or type English text and immediately inspect text statistics, word tokens, case-insensitive word frequencies, spelling mistakes, ranked correction suggestions, and regex-cleaned text.
+**TextSage** is a web-based Natural Language Processing (NLP) and Machine Learning application built with Django and Python. It provides four integrated tools:
 
+1. **NLP Text Analyzer & Spell Checker** (`/`): text statistics, tokenization, word frequencies, spell checking, Levenshtein Minimum Edit Distance suggestions, and regex-based text cleaning.
+2. **Scam & Phishing Message Detector** (`/scam-detector/`): a TF-IDF + Machine Learning classifier that estimates suspicious-message risk, highlights suspicious patterns, and provides safety recommendations.
+3. **Sentiment Analyzer** (`/sentiment-analyzer/`): an offline NLTK VADER-based tool that classifies text as Positive, Negative, or Neutral and explains sentiment cues.
+4. **Emotion Detector** (`/emotion-detector/`): an offline, transformer-based emotion detection tool using a quantized RoBERTa ONNX model. It identifies seven emotion categories, including Joy, Sadness, Anger, Fear, Love, Surprise, and Neutral, and can identify multiple emotions in one text.
 ---
 
 ## Project Overview
 
-Written text often contains spelling errors, inconsistent whitespace, and unwanted symbols that must be inspected or normalized before further processing. **TextSage** brings core NLP preprocessing and spell-checking techniques together in a single self-contained Django web application without relying on external APIs or databases for NLP inference.
+**TextSage** is a web-based Natural Language Processing (NLP) and Machine Learning platform that brings four text intelligence tools together in one Django application.
 
-The application separates responsibilities cleanly:
-- **`analyzer/nlp_processor.py`** contains the standalone NLP engine (`analyze_text(text)` and its modular helper functions).
-- **`analyzer/views.py`** and **`analyzer/urls.py`** handle HTTP `GET`/`POST` requests, Django CSRF protection, and empty-input validation.
-- **`analyzer/templates/analyzer/index.html`**, **`analyzer/static/analyzer/style.css`**, and **`analyzer/static/analyzer/script.js`** render the responsive dashboard, live character counter, and dashboard reset behavior.
+The platform helps users analyze written text, identify potential scam and phishing messages, understand sentiment, and detect emotions expressed in natural language.
 
+Its four integrated modules are:
+
+- **NLP Text Analyzer & Spell Checker:** Performs text statistics, tokenization, word-frequency analysis, dictionary-based spell checking, Levenshtein Minimum Edit Distance suggestions, and regex-based text cleaning.
+- **Scam & Phishing Detector:** Uses a TF-IDF and Logistic Regression machine learning pipeline, supported by pattern-based checks, to estimate suspicious-message risk.
+- **Sentiment Analyzer:** Uses the offline NLTK VADER analyzer to classify text as Positive, Negative, or Neutral and display sentiment-related cues.
+- **Emotion Detector:** Uses a quantized RoBERTa transformer model through ONNX Runtime to identify seven emotion categories and detect multiple emotions within a single text.
+
+The application separates responsibilities into modular NLP engines, Django views, URL routing, and HTML templates. Its machine learning and NLP inference components run locally using pre-downloaded resources, without requiring external APIs during normal user requests.
+
+Each module has its own interface and processing logic, while sharing a consistent responsive dashboard design.
 ---
 
 ## Objectives
@@ -54,18 +65,33 @@ The application separates responsibilities cleanly:
    - Normalizes consecutive spaces, tabs, and line breaks into single spaces.
    - Returns the cleaned text separately while keeping the original input unchanged in the input area.
 
+- **Scam & Phishing Message Detection (`analyzer/scam_detector.py` & `training/`)**:
+  7. **Legitimate vs. Suspicious Classification & Risk Probability**: Loads the pre-trained `joblib` pipeline (`analyzer/ml_models/scam_classifier.joblib`) to estimate spam/phishing probability (`0–100%`) and map it to `Low Risk`, `Moderate Risk`, or `High Risk`.
+  8. **Suspicious Words, Patterns & Explainability**: Combines positive TF-IDF + classifier feature weights with regex pattern checks (embedded URLs, shortened URLs, IP links, urgency threats, OTP/credential/KYC requests, and financial/prize lures) to explain *why* a message was flagged.
+  9. **Safety Recommendations & Honest Estimation Disclaimer**: Surfaces tailored safety steps and explicitly communicates that predictions are probabilistic estimates—never a guarantee of safety.
+
+- **Sentiment Analysis (`analyzer/sentiment_analyzer.py`)**:
+  10. **Positive / Negative / Neutral Classification**: Uses NLTK's **VADER** (`SentimentIntensityAnalyzer`) with standard compound score thresholds (`>= 0.05` Positive, `<= -0.05` Negative, `-0.05` to `0.05` Neutral).
+  11. **Polarity Proportions & Visual Representation**: Reports `pos`, `neg`, `neu`, and `compound` (`-1.0` to `+1.0`) scores alongside a compound polarity gauge and token proportion bars.
+  12. **Context-Aware Word Cues & VADER Explanations**: Separates lexicon-matched words/phrases (accounting for local negations like `"not good"` and degree modifiers like `"very helpful"`) from heuristic explanations of how VADER scored the text.
+- **Emotion Detection (`analyzer/emotion_detector.py`)**:
+  13. **Seven Emotion Categories**: Uses a quantized RoBERTa transformer model to classify text into Joy, Love, Sadness, Anger, Fear, Surprise, and Neutral.
+  14. **Multi-Label Emotion Detection**: Uses independent sigmoid scores to identify multiple emotions in a single text rather than forcing every input into one category.
+  15. **Underlying Emotion Signals**: Displays contributing GoEmotions labels to provide additional insight into the model's predictions.
+  16. **Offline Inference**: Runs locally using ONNX Runtime and pre-downloaded model files without external API calls.
 ---
 
 ## Technologies Used
 
-- **Python** (`3.13.2`) — Core programming language and standard library modules (`re`, `collections.Counter`).
-- **Django** (`6.1.4`) — Web framework, routing, views, CSRF protection, template rendering, and test runner.
-- **HTML5** — Semantic structure for the dashboard template (`index.html`).
-- **CSS3** — Responsive SaaS-style card layout, grid system, and typography (`style.css`).
-- **JavaScript (Vanilla)** — Live character counter and dashboard **Clear** reset behavior (`script.js`).
-- **pyspellchecker** (`0.9.1`) — English dictionary lookup, unknown word detection, correction candidates, and word usage frequencies.
-
----
+- **Python (`3.13.2`)** — Core programming language and standard library modules (`re`, `collections.Counter`, `json`, `pathlib`).
+- **Django (`6.1.4`)** — Web framework for URL routing, views, CSRF protection, template rendering, and automated testing.
+- **scikit-learn (`1.10.0`), pandas (`3.1.2`), numpy (`2.5.5`), joblib (`1.6.0`)** — Dataset preparation, TF-IDF vectorization, Logistic Regression and Multinomial Naive Bayes training/evaluation, and serialized scam-classifier inference.
+- **NLTK (`3.10.4` + offline `vader_lexicon`)** — Lexicon- and rule-based VADER sentiment analysis stored locally in `analyzer/nltk_data/`.
+- **Hugging Face Hub (`2.7.0`)** — Downloads the pre-trained GoEmotions ONNX model and its tokenizer/configuration files during initial setup.
+- **ONNX Runtime (`1.32.0`) and Tokenizers (`0.23.3`)** — Run the quantized RoBERTa emotion model locally and tokenize input text for inference.
+- **HTML5 / CSS3 / Vanilla JavaScript** — Responsive dashboard templates (`index.html`, `scam_detector.html`, `sentiment_analyzer.html`, `emotion_detector.html`), styling (`style.css`), live character counter, and Clear reset (`script.js`).
+- **pyspellchecker (`0.9.1`)** — English dictionary lookup, unknown word detection, correction candidates, and word usage frequencies.
+- **Regular Expressions and Dynamic Programming** — Text tokenization, cleaning, pattern detection, and manual Levenshtein Minimum Edit Distance calculation.
 
 ## NLP Concepts Used and Explanations
 
@@ -94,41 +120,185 @@ TextSage builds a `(m + 1) × (n + 1)` dynamic programming matrix `dp`, where `d
 
 ---
 
+## Scam & Phishing Detector: Datasets, Training, Evaluation & Limitations
+
+### Dataset Sources
+The model is trained offline (`training/prepare_dataset.py` and `training/train_scam_model.py`) on two publicly available labelled datasets combined into a unified binary schema (`0 = legitimate`, `1 = suspicious`):
+
+1. **UCI SMS Spam Collection** (`https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip`)
+   - Raw rows: `5,572` (`ham` → `0`, `spam` → `1`)
+   - Retained after cleaning/deduplication: `5,158`
+2. **Phishing Email Dataset (`zefang-liu/phishing-email-dataset`)** (`https://huggingface.co/datasets/zefang-liu/phishing-email-dataset/resolve/main/Phishing_Email.csv`)
+   - Raw rows: `18,650` (`Safe Email` → `0`, `Phishing Email` → `1`)
+   - Retained after cleaning/deduplication: `17,513`
+
+### Preprocessing & Split
+- Dropped null/empty messages and rows with invalid labels.
+- Normalized whitespace while **preserving** URLs, digits, and currency/punctuation signals (crucial for phishing detection).
+- Removed `1` conflicting duplicate text and `999` exact duplicate texts, yielding **`22,671` unique messages** (`15,493` legitimate, `7,178` suspicious).
+- Performed a stratified **80/20** split (`18,136` training / `4,535` test) stratified jointly by both dataset source and class label.
+
+### Model Training & Evaluation Results
+Both **Logistic Regression** (`alpha=0.5`, `class_weight="balanced"`, `max_iter=1000`) and **Multinomial Naive Bayes** (`alpha=0.5`) were trained with `TfidfVectorizer(ngram_range=(1, 2), stop_words="english", sublinear_tf=True, min_df=2, max_features=25000)`:
+
+| Model | 5-Fold CV F1 | Test Accuracy | Precision | Recall | Test F1 | ROC-AUC |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Logistic Regression (Selected)** | **0.9503** | **0.9687** | 0.9462 | **0.9554** | **0.9508** | **0.9937** |
+| Multinomial Naive Bayes | 0.9316 | 0.9621 | **0.9560** | 0.9227 | 0.9391 | 0.9914 |
+
+**Per-Source Held-Out Test Performance (Selected Model: Logistic Regression):**
+- **Email Phishing (`3,504` test samples)**: Accuracy `0.9746`, Precision `0.9765`, Recall `0.9549`, F1 `0.9656`
+- **SMS Spam (`1,031` test samples)**: Accuracy `0.9486`, Precision `0.7193`, Recall `0.9609`, F1 `0.8227`
+- **Confusion Matrix (Overall `4,535` test samples)**: `TN=3021`, `FP=78`, `FN=64`, `TP=1372`.
+
+**Selection Decision**: Logistic Regression outperformed Multinomial Naive Bayes on 5-fold CV F1, Test Accuracy, Recall, F1-Score, and ROC-AUC, and was saved via `joblib` to `analyzer/ml_models/scam_classifier.joblib` (with metrics recorded in `analyzer/ml_models/model_metadata.json`).
+
+### Limitations
+- **Probabilistic Estimates Only**: Predictions are statistical estimates based on text patterns in historical datasets and never guarantee that a message is safe or malicious.
+- **SMS Precision vs. Recall Trade-off**: Using `class_weight="balanced"` achieves high recall on SMS spam (`0.9609`) at the expense of lower precision (`0.7193`), meaning some brief benign SMS messages with promotional or numeric phrasing may be flagged conservatively.
+- **No WhatsApp-Native Corpus or Metadata**: The training corpus consists of SMS and email text; WhatsApp messages are analyzed based on shared linguistic/link patterns rather than sender phone numbers, forwarding tags, images, or domain WHOIS/SSL reputation.
+- **Zero-Day / Obfuscated Attacks**: Novel social-engineering wording, homoglyph domains, or image-only scams without text cues may evade text-based TF-IDF detection.
+
+---
+
+## Sentiment Analyzer: VADER Setup & Limitations
+
+### Offline `vader_lexicon` Setup
+To ensure the Sentiment Analyzer works **100% offline** and never triggers network downloads during user requests, `vader_lexicon` is stored locally under `analyzer/nltk_data/`. If setting up on a fresh machine where `analyzer/nltk_data/sentiment/vader_lexicon.zip` is missing, download it once during setup:
+
+```powershell
+.\venv\Scripts\python.exe -c "import nltk; nltk.download('vader_lexicon', download_dir='analyzer/nltk_data')"
+```
+
+If the local lexicon is absent at runtime, `analyzer/sentiment_analyzer.py` raises `SentimentResourceError` and the `/sentiment-analyzer/` view displays a setup notice instead of downloading at request time.
+
+### Limitations
+- **Sarcasm & Irony**: As a lexicon- and rule-based analyzer, VADER can misclassify subtle sarcasm (e.g., praising a broken feature ironically).
+- **Domain-Specific & English Scope**: VADER's lexicon is tuned for general English social media, reviews, and feedback; specialized technical jargon or non-English text may receive `Neutral` scores.
+- **Non-Additive Scoring**: VADER applies nonlinear normalization and clause-level heuristics (negations, intensifiers, `"but"`, capitalization, punctuation), so detected lexicon words indicate directional cues in context rather than exact additive parts of the `compound` score.
+
+---
+## Emotion Detector: Model Architecture, Processing & Limitations
+
+### Model and Architecture
+
+TextSage uses the pre-trained **RoBERTa GoEmotions model** (`SamLowe/roberta-base-go_emotions-onnx`) in its quantized INT8 ONNX format.
+
+- **Model Architecture:** RoBERTa-based transformer.
+- **Training Labels:** 28 original GoEmotions labels.
+- **Output Type:** Multi-label classification using independent sigmoid scores.
+- **Runtime:** ONNX Runtime with CPU inference.
+- **Tokenization:** Hugging Face Tokenizers.
+- **Execution:** Local inference using downloaded model and tokenizer files.
+
+### Emotion Categories
+
+The original 28 GoEmotions labels are grouped into seven application-level categories:
+
+| Category | Included Labels |
+|---|---|
+| Joy | Joy, amusement, excitement, optimism, pride, relief, approval |
+| Love | Love, caring, admiration, gratitude, desire |
+| Sadness | Sadness, disappointment, grief, remorse, embarrassment |
+| Anger | Anger, annoyance, disapproval, disgust |
+| Fear | Fear, nervousness |
+| Surprise | Surprise, confusion, curiosity, realization |
+| Neutral | Neutral |
+
+This grouping is an application-level simplification of the original model labels.
+
+### Multi-Label Prediction
+
+Unlike single-label classification, the model can identify multiple emotions in one text.
+
+- Independent sigmoid scores are calculated for the original emotion labels.
+- The highest-scoring application category is displayed as the primary emotion.
+- Additional categories can be displayed as secondary emotions when they meet the configured threshold.
+- Scores are independent and do not add up to 100%.
+- Underlying GoEmotions labels are displayed to provide additional insight into the prediction.
+
+### Offline Inference
+
+The model and tokenizer are downloaded once during setup and stored locally under `analyzer/ml_models/emotion_model/`.
+
+ONNX Runtime performs inference locally. Normal user requests do not require Hugging Face downloads or external API calls.
+
+### Limitations
+
+- **Context and Sarcasm:** The model may misunderstand sarcasm, irony, or emotions that depend heavily on conversational context.
+- **English-Language Focus:** Predictions may be less reliable for languages or writing styles not adequately represented in the model's training data.
+- **Grouped Categories:** The seven application categories combine multiple original labels, so some distinctions between individual emotions are lost.
+- **Independent Scores:** Model scores are not calibrated probabilities and should not be interpreted as certainty.
+- **Model Limitations:** Predictions depend on the original GoEmotions training data and may not represent every individual's emotional expression accurately.
+- **Not a Psychological Assessment:** The detector identifies textual emotion signals; it does not determine a person's actual emotional or mental state.
 ## Project Folder Structure
 
 ```text
 TextSage/
 ├── analyzer/
 │   ├── migrations/
-│   │   └── __init__.py
+│   ├── ml_models/
+│   │   ├── emotion_model/
+│   │   │   ├── onnx/
+│   │   │   │   ├── model_quantized.onnx       # Quantized RoBERTa emotion model (downloaded separately)
+│   │   │   │   └── ort_config_quantized.json
+│   │   │   ├── config.json
+│   │   │   ├── tokenizer.json
+│   │   │   ├── tokenizer_config.json
+│   │   │   ├── special_tokens_map.json
+│   │   │   ├── vocab.json
+│   │   │   ├── merges.txt
+│   │   │   └── README.md
+│   │   ├── scam_classifier.joblib             # Saved TF-IDF + Logistic Regression pipeline
+│   │   └── model_metadata.json                # Scam model evaluation metadata
+│   ├── nltk_data/
+│   │   └── sentiment/
+│   │       └── vader_lexicon.zip               # Offline VADER sentiment lexicon
 │   ├── static/
 │   │   └── analyzer/
-│   │       ├── script.js               # Live character count & Clear button reset
-│   │       └── style.css               # Responsive dashboard styling
+│   │       ├── script.js
+│   │       └── style.css
 │   ├── templates/
 │   │   └── analyzer/
-│   │       └── index.html              # Main TextSage dashboard template
+│   │       ├── index.html
+│   │       ├── scam_detector.html
+│   │       ├── sentiment_analyzer.html
+│   │       └── emotion_detector.html
 │   ├── __init__.py
 │   ├── admin.py
 │   ├── apps.py
 │   ├── models.py
-│   ├── nlp_processor.py                # Core NLP engine (6 functionalities + analyze_text)
-│   ├── tests.py                        # Unit and view integration tests (11 tests)
-│   ├── urls.py                         # App URL routing ('')
-│   └── views.py                        # Homepage GET/POST view logic
+│   ├── nlp_processor.py
+│   ├── scam_detector.py
+│   ├── sentiment_analyzer.py
+│   ├── emotion_detector.py
+│   ├── test_scam_detector.py
+│   ├── test_sentiment_analyzer.py
+│   ├── test_emotion_detector.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── datasets/
+│   ├── raw/                                    # Downloaded raw datasets (gitignored)
+│   ├── combined_messages.csv                   # Generated training dataset (gitignored)
+│   └── dataset_summary.json
 ├── textsage_project/
 │   ├── __init__.py
 │   ├── asgi.py
-│   ├── settings.py                     # Django configuration (includes 'analyzer')
-│   ├── urls.py                         # Project URL configuration
+│   ├── settings.py
+│   ├── urls.py
 │   └── wsgi.py
-├── venv/                               # Python virtual environment
-├── db.sqlite3                          # Default SQLite database file
-├── manage.py                           # Django management CLI
-├── README.md                           # Project documentation
-└── requirements.txt                    # Python package dependencies
+├── training/
+│   ├── download_emotion_model.py
+│   ├── prepare_dataset.py
+│   └── train_scam_model.py
+├── .gitignore
+├── manage.py
+├── README.md
+└── requirements.txt
 ```
 
+**Note:** The virtual environment, SQLite database, downloaded raw datasets, generated CSV, Hugging Face cache, and large ONNX model are excluded from Git where applicable. The ONNX model can be downloaded using `training/download_emotion_model.py`.
 ---
 
 ## Installation and Setup Instructions (Windows PowerShell)
@@ -161,7 +331,21 @@ Follow these steps from the `TextSage` project root directory:
    ```powershell
    .\venv\Scripts\pip.exe install -r requirements.txt
    ```
+### Download the Emotion Detection Model
 
+The Emotion Detector uses a quantized RoBERTa ONNX model from Hugging Face. The model files are not included in the Git repository because the ONNX file is approximately 120 MB.
+
+After installing dependencies, run the following command from the project root:
+
+```powershell
+.\venv\Scripts\python.exe training/download_emotion_model.py
+```
+
+This downloads the required model, tokenizer, and configuration files into:
+
+`analyzer/ml_models/emotion_model/`
+
+**Note:** An internet connection is required only for the initial download. Once downloaded, emotion detection runs locally using ONNX Runtime without downloading the model during user requests.
 5. **Verify the Django project configuration**
    ```powershell
    .\venv\Scripts\python.exe manage.py check
@@ -181,33 +365,58 @@ Start the development server using the virtual environment's Python interpreter:
 .\venv\Scripts\python.exe manage.py runserver
 ```
 
-*(If `venv` is already activated in your terminal, `python manage.py runserver` works as well.)*
-
 Once the server starts, open your browser and visit:
 
-```text
-http://127.0.0.1:8000/
-```
+- **NLP Text Analyzer & Spell Checker:** `http://127.0.0.1:8000/`
+- **Scam & Phishing Detector:** `http://127.0.0.1:8000/scam-detector/`
+- **Sentiment Analyzer:** `http://127.0.0.1:8000/sentiment-analyzer/`
+- **Emotion Detector:** `http://127.0.0.1:8000/emotion-detector/`
 
+Keep the terminal running while using the application. Press `Ctrl + C` in the terminal to stop the development server.
 ---
 
 ## Testing Instructions
 
-The test suite in `analyzer/tests.py` contains **11 automated tests** (`NLPProcessorTests` and `AnalyzerViewTests`) covering text statistics, tokenization, case-insensitive word frequency, spell checking, uppercase abbreviation filtering, manual Levenshtein edit distance, text cleaning, empty input handling, CSRF rendering, and POST view integration.
+TextSage includes automated tests for all four modules:
 
-Run all tests from the project root:
+- **NLP Text Analyzer:** Tests text statistics, tokenization, word frequency, spell checking, Levenshtein suggestions, text cleaning, and homepage views.
+- **Scam & Phishing Detector:** Tests classification logic, suspicious-pattern detection, risk assessment, and detector views.
+- **Sentiment Analyzer:** Tests VADER sentiment classification, sentiment cues, input validation, and analyzer views.
+- **Emotion Detector:** Tests emotion mapping, multi-label scoring, primary and secondary emotion selection, resource validation, and detector views.
+
+### Run All Tests
+
+From the project root, execute:
 
 ```powershell
 .\venv\Scripts\python.exe manage.py test -v 2
 ```
 
-Expected result:
+The current project test suite contains **44 automated tests**.
 
-```text
-Ran 11 tests in 0.083s
+### Run Tests for Individual Modules
 
-OK
+```powershell
+.\venv\Scripts\python.exe manage.py test analyzer.tests
+.\venv\Scripts\python.exe manage.py test analyzer.test_scam_detector
+.\venv\Scripts\python.exe manage.py test analyzer.test_sentiment_analyzer
+.\venv\Scripts\python.exe manage.py test analyzer.test_emotion_detector
 ```
+
+### Optional: Retrain the Scam Detection Model
+
+The pre-trained scam classifier is included in the repository. Retraining is optional.
+
+```powershell
+.\venv\Scripts\python.exe training/prepare_dataset.py
+.\venv\Scripts\python.exe training/train_scam_model.py
+```
+
+### Emotion Detector Model Requirement
+
+Before using the Emotion Detector on a fresh installation, download its model files using the setup script described in the Installation and Setup Instructions section.
+
+The automated emotion tests use mocked model outputs; actual model inference should also be checked manually through the Emotion Detector interface.
 
 ---
 
@@ -281,4 +490,10 @@ The original input remains preserved in the input textarea while the normalized 
 
 ## Conclusion
 
-**TextSage** demonstrates how core Natural Language Processing techniques—regex tokenization, text cleaning, frequency distribution, dictionary-based spell checking, and manual Levenshtein minimum edit distance—can be cleanly integrated into a Django web application. Its modular separation between `nlp_processor.py` and the Django web layer makes the codebase easy to read, test, and extend in future iterations.
+**TextSage** demonstrates the practical application of Natural Language Processing and Machine Learning through four integrated tools built with Python and Django.
+
+The project combines foundational NLP techniques such as regex-based tokenization, text cleaning, dictionary-based spell checking, and Levenshtein Minimum Edit Distance with more advanced applications including TF-IDF-based scam detection, VADER sentiment analysis, and transformer-based emotion detection.
+
+Its modular architecture separates processing logic from the Django web interface, while locally stored models and resources enable offline inference without depending on external APIs during normal application usage.
+
+Overall, TextSage provides a practical demonstration of how traditional NLP techniques, machine learning classifiers, and transformer models can be integrated into a single web-based text intelligence platform.

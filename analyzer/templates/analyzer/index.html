@@ -27,12 +27,27 @@
                     <p class="brand-subtitle">NLP Text Analyzer &amp; Spell Checker</p>
                 </div>
             </div>
+            <nav class="header-nav" aria-label="Primary navigation">
+                <a href="{% url 'analyzer:index' %}" class="nav-link nav-link-active">Text Analyzer</a>
+                <a href="{% url 'analyzer:scam_detector' %}" class="nav-link">Scam &amp; Phishing Detector</a>
+                <a href="{% url 'analyzer:sentiment_analyzer' %}" class="nav-link">Sentiment Analyzer</a>
+                <a href="{% url 'analyzer:emotion_detector' %}" class="nav-link">Emotion Detector</a>
+            </nav>
         </div>
     </header>
 
     <main class="container main-content" data-has-submitted="{% if has_submitted %}true{% else %}false{% endif %}" data-reset-url="{% url 'analyzer:index' %}">
         <!-- Input Section -->
         <section class="card input-card" aria-labelledby="input-heading">
+        <!-- Page Introduction -->
+        <section class="page-intro">
+          <span class="page-eyebrow">TEXT ANALYSIS WORKSPACE</span>
+        <h2 class="page-title">Understand your text better.</h2>
+         <p class="page-description">
+          Analyze, explore, and improve your writing with NLP-powered
+          text statistics, spell checking, tokenization, and word frequency analysis.
+         </p>
+        </section>
             <div class="card-header">
                 <div>
                     <h2 id="input-heading" class="card-title">Input Text</h2>

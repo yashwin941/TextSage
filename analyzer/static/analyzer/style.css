@@ -1,27 +1,41 @@
 :root {
-    --bg-page: #f8fafc;
+    /* Backgrounds */
+    --bg-page: #edf1f7;
     --bg-card: #ffffff;
-    --bg-subtle: #f1f5f9;
-    --border-color: #e2e8f0;
-    --border-focus: #6366f1;
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #64748b;
-    --accent-primary: #4f46e5;
-    --accent-hover: #4338ca;
-    --accent-soft: #eef2ff;
+    --bg-subtle: #f1f3f9;
+
+    /* Borders */
+    --border-color: #e5e9f2;
+    --border-focus: #6878dc;
+
+    /* Typography */
+    --text-primary: #17213a;
+    --text-secondary: #4b5875;
+    --text-muted: #77839b;
+
+    /* Brand colours */
+    --accent-primary: #4658c8;
+    --accent-hover: #3748ad;
+    --accent-soft: #eef0ff;
+
+    /* Status colours */
     --success-bg: #ecfdf5;
     --success-border: #a7f3d0;
     --success-text: #065f46;
+
     --danger-bg: #fef2f2;
     --danger-border: #fecaca;
     --danger-text: #b91c1c;
+
     --warning-bg: #fffbeb;
     --warning-border: #fde68a;
     --warning-text: #92400e;
-    --radius-lg: 12px;
-    --radius-md: 8px;
-    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.05);
+
+    /* Shape and elevation */
+    --radius-lg: 14px;
+    --radius-md: 9px;
+    --shadow-sm: 0 2px 5px rgba(23, 33, 58, 0.04),
+                 0 4px 12px rgba(23, 33, 58, 0.03);
 }
 
 *,
@@ -60,15 +74,54 @@ body {
 
 /* Header */
 .site-header {
-    background-color: var(--bg-card);
-    border-bottom: 1px solid var(--border-color);
-    padding: 1rem 0;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e1e6f0;
+    padding: 1.1rem 0;
+    box-shadow: 0 3px 12px rgba(23, 33, 58, 0.04);
 }
 
 .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.header-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    padding: 0.35rem;
+    background-color: #f3f5fa;
+    border: 1px solid #e8ebf2;
+    border-radius: 11px;
+}
+
+.nav-link {
+    display: inline-block;
+    padding: 0.5rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.nav-link:hover {
+    background-color: #ffffff;
+    color: var(--accent-primary);
+}
+
+.nav-link-active {
+    background-color: #ffffff;
+    color: var(--accent-primary);
+    font-weight: 650;
+    border-color: #e0e5f5;
+    box-shadow: 0 1px 3px rgba(23, 33, 58, 0.07);
 }
 
 .brand {
@@ -78,11 +131,11 @@ body {
 }
 
 .brand-logo {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background-color: var(--accent-soft);
-    color: var(--accent-primary);
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background-color: var(--accent-primary);
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -98,29 +151,60 @@ body {
 
 .brand-name {
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-size: 1.35rem;
+    font-weight: 750;
+    letter-spacing: -0.035em;
     color: var(--text-primary);
 }
 
 .brand-badge {
     display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 0.15rem 0.55rem;
+    font-size: 0.7rem;
+    font-weight: 650;
+    padding: 0.18rem 0.6rem;
     border-radius: 999px;
     background-color: var(--accent-soft);
     color: var(--accent-primary);
-    letter-spacing: 0.01em;
+    letter-spacing: 0.02em;
 }
 
 .brand-subtitle {
-    margin: 0.1rem 0 0;
-    font-size: 0.85rem;
+    margin: 0.15rem 0 0;
+    font-size: 0.84rem;
     color: var(--text-muted);
 }
 
+/* Page Introduction */
+.page-intro {
+    padding: 1.25rem 0 0.5rem;
+    max-width: 720px;
+}
+
+.page-eyebrow {
+    display: inline-block;
+    margin-bottom: 0.65rem;
+    color: var(--accent-primary);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.page-title {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 750;
+    letter-spacing: -0.045em;
+    line-height: 1.2;
+}
+
+.page-description {
+    max-width: 650px;
+    margin: 0.75rem 0 0;
+    color: var(--text-secondary);
+    font-size: 0.98rem;
+    line-height: 1.7;
+}
 /* Main layout */
 .main-content {
     padding-top: 1.75rem;
@@ -159,30 +243,62 @@ body {
     color: var(--text-secondary);
 }
 
+/* Input Card Enhancement */
+.input-card {
+    padding: 1.75rem;
+    border-color: #e1e7f2;
+    box-shadow: 0 4px 18px rgba(23, 33, 58, 0.045);
+}
+
+.input-card .card-header {
+    margin-bottom: 1.25rem;
+}
+
+.input-card .card-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.input-card .card-description {
+    max-width: 650px;
+    line-height: 1.6;
+}
+
 /* Input form */
+.textarea-wrapper {
+    position: relative;
+}
+
 .text-input {
     width: 100%;
-    min-height: 160px;
-    padding: 0.9rem 1rem;
+    min-height: 190px;
+    padding: 1.1rem 1.2rem;
     font-family: inherit;
-    font-size: 0.96rem;
-    line-height: 1.6;
+    font-size: 0.95rem;
+    line-height: 1.75;
     color: var(--text-primary);
-    background-color: #ffffff;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
+    background-color: #fdfdff;
+    border: 1px solid #dce3ef;
+    border-radius: 10px;
     resize: vertical;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .text-input::placeholder {
-    color: #94a3b8;
+    color: #9aa6b8;
+    font-size: 0.9rem;
+}
+
+.text-input:hover {
+    border-color: #b8c5dc;
 }
 
 .text-input:focus {
     outline: none;
-    border-color: var(--border-focus);
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+    background-color: #ffffff;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.10);
 }
 
 .form-footer {
@@ -206,38 +322,49 @@ body {
     gap: 0.65rem;
 }
 
+/* Buttons */
 .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.58rem 1.15rem;
+    min-height: 42px;
+    padding: 0.65rem 1.25rem;
     font-family: inherit;
     font-size: 0.9rem;
     font-weight: 600;
-    border-radius: var(--radius-md);
+    border-radius: 9px;
     border: 1px solid transparent;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: all 0.2s ease;
 }
 
 .btn-primary {
     background-color: var(--accent-primary);
     color: #ffffff;
+    box-shadow: 0 2px 5px rgba(70, 88, 200, 0.18);
 }
 
 .btn-primary:hover {
     background-color: var(--accent-hover);
+    box-shadow: 0 3px 9px rgba(70, 88, 200, 0.22);
+    transform: translateY(-1px);
 }
 
 .btn-secondary {
-    background-color: var(--bg-card);
+    background-color: #ffffff;
     color: var(--text-secondary);
-    border-color: var(--border-color);
+    border-color: #dce3ef;
 }
 
 .btn-secondary:hover {
     background-color: var(--bg-subtle);
+    border-color: #cbd5e1;
     color: var(--text-primary);
+}
+
+.btn:focus-visible {
+    outline: 3px solid rgba(70, 88, 200, 0.25);
+    outline-offset: 2px;
 }
 
 /* Notices */
@@ -538,6 +665,268 @@ body {
     }
 
     .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Scam & Phishing Detector Additions */
+.channel-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.channel-label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.channel-select {
+    padding: 0.4rem 0.75rem;
+    font-family: inherit;
+    font-size: 0.88rem;
+    color: var(--text-primary);
+    background-color: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+.channel-select:focus {
+    outline: none;
+    border-color: var(--border-focus);
+}
+
+.notice-estimate {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    color: var(--text-secondary);
+}
+
+.stat-value-sm {
+    font-size: 1.2rem;
+    line-height: 1.3;
+}
+
+.stat-meta {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.text-danger {
+    color: var(--danger-text);
+}
+
+.text-success {
+    color: var(--success-text);
+}
+
+.risk-pill {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.risk-high {
+    background-color: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger-text);
+}
+
+.risk-moderate {
+    background-color: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+    color: var(--warning-text);
+}
+
+.risk-low {
+    background-color: var(--success-bg);
+    border: 1px solid var(--success-border);
+    color: var(--success-text);
+}
+
+.prob-bar-track {
+    width: 100%;
+    height: 6px;
+    margin-top: 0.35rem;
+    border-radius: 999px;
+    background-color: var(--bg-subtle);
+    overflow: hidden;
+}
+
+.prob-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+
+.bar-high {
+    background-color: #dc2626;
+}
+
+.bar-moderate {
+    background-color: #d97706;
+}
+
+.bar-low {
+    background-color: #059669;
+}
+
+.bullet-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.term-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.term-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+    padding: 0.22rem 0.58rem;
+    border-radius: 6px;
+    background-color: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger-text);
+}
+
+.pattern-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.pattern-desc {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+}
+
+/* Sentiment Analyzer Additions */
+.sentiment-neutral-pill {
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.bar-neutral {
+    background-color: #64748b;
+}
+
+.sentiment-visual-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.visual-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.visual-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.88rem;
+}
+
+.visual-title {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.visual-value {
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.spectrum-track {
+    position: relative;
+    height: 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ef4444 0%, #e2e8f0 50%, #10b981 100%);
+    margin-top: 0.35rem;
+}
+
+.spectrum-neutral-zone {
+    position: absolute;
+    left: 47.5%;
+    width: 5%;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(100, 116, 139, 0.25);
+}
+
+.spectrum-marker {
+    position: absolute;
+    top: -4px;
+    width: 12px;
+    height: 20px;
+    transform: translateX(-50%);
+    border-radius: 4px;
+    background-color: var(--text-primary);
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+}
+
+.spectrum-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+}
+
+.dist-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.dist-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.cues-group + .cues-group {
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.cues-subheading {
+    margin: 0 0 0.55rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.cue-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+@media (max-width: 900px) {
+    .sentiment-visual-grid {
         grid-template-columns: 1fr;
     }
 }

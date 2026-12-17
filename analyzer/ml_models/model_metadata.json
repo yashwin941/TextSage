@@ -1,0 +1,147 @@
+{
+  "trained_at_utc": "2026-12-13T13:26:40.443956+00:00",
+  "selected_model": "logistic_regression",
+  "selection_criterion": "Highest held-out test F1-score (with ROC-AUC tie-breaker)",
+  "dataset": {
+    "total_samples": 22671,
+    "train_samples": 18136,
+    "test_samples": 4535,
+    "sources": {
+      "uci_sms_spam": {
+        "url": "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
+        "raw_rows": 5572,
+        "retained_rows": 5158
+      },
+      "phishing_email_dataset": {
+        "url": "https://huggingface.co/datasets/zefang-liu/phishing-email-dataset/resolve/main/Phishing_Email.csv",
+        "raw_rows": 18650,
+        "retained_rows": 17513
+      }
+    },
+    "label_distribution": {
+      "legitimate_0": 15493,
+      "suspicious_1": 7178
+    }
+  },
+  "model_comparison": {
+    "logistic_regression": {
+      "model_name": "logistic_regression",
+      "cv_5fold_f1_mean": 0.9503,
+      "cv_5fold_f1_std": 0.0046,
+      "test_accuracy": 0.9687,
+      "test_precision": 0.9462,
+      "test_recall": 0.9554,
+      "test_f1_score": 0.9508,
+      "test_roc_auc": 0.9937,
+      "confusion_matrix": {
+        "true_negative": 3021,
+        "false_positive": 78,
+        "false_negative": 64,
+        "true_positive": 1372
+      },
+      "per_source_test_metrics": {
+        "phishing_email_dataset": {
+          "samples": 3504,
+          "accuracy": 0.9746,
+          "precision": 0.9765,
+          "recall": 0.9549,
+          "f1_score": 0.9656
+        },
+        "uci_sms_spam": {
+          "samples": 1031,
+          "accuracy": 0.9486,
+          "precision": 0.7193,
+          "recall": 0.9609,
+          "f1_score": 0.8227
+        }
+      },
+      "classification_report": {
+        "legitimate": {
+          "precision": 0.9792544570502432,
+          "recall": 0.9748305905130688,
+          "f1-score": 0.9770375161707633,
+          "support": 3099.0
+        },
+        "suspicious": {
+          "precision": 0.9462068965517242,
+          "recall": 0.9554317548746518,
+          "f1-score": 0.9507969507969508,
+          "support": 1436.0
+        },
+        "accuracy": 0.9686879823594267,
+        "macro avg": {
+          "precision": 0.9627306768009837,
+          "recall": 0.9651311726938603,
+          "f1-score": 0.963917233483857,
+          "support": 4535.0
+        },
+        "weighted avg": {
+          "precision": 0.9687900034943724,
+          "recall": 0.9686879823594267,
+          "f1-score": 0.9687284859884492,
+          "support": 4535.0
+        }
+      }
+    },
+    "multinomial_nb": {
+      "model_name": "multinomial_nb",
+      "cv_5fold_f1_mean": 0.9316,
+      "cv_5fold_f1_std": 0.0043,
+      "test_accuracy": 0.9621,
+      "test_precision": 0.956,
+      "test_recall": 0.9227,
+      "test_f1_score": 0.9391,
+      "test_roc_auc": 0.9914,
+      "confusion_matrix": {
+        "true_negative": 3038,
+        "false_positive": 61,
+        "false_negative": 111,
+        "true_positive": 1325
+      },
+      "per_source_test_metrics": {
+        "phishing_email_dataset": {
+          "samples": 3504,
+          "accuracy": 0.9663,
+          "precision": 0.9845,
+          "recall": 0.9243,
+          "f1_score": 0.9535
+        },
+        "uci_sms_spam": {
+          "samples": 1031,
+          "accuracy": 0.9476,
+          "precision": 0.7342,
+          "recall": 0.9062,
+          "f1_score": 0.8112
+        }
+      },
+      "classification_report": {
+        "legitimate": {
+          "precision": 0.9647507145125437,
+          "recall": 0.9803162310422717,
+          "f1-score": 0.9724711907810499,
+          "support": 3099.0
+        },
+        "suspicious": {
+          "precision": 0.9559884559884559,
+          "recall": 0.9227019498607242,
+          "f1-score": 0.9390503189227498,
+          "support": 1436.0
+        },
+        "accuracy": 0.9620727673649394,
+        "macro avg": {
+          "precision": 0.9603695852504999,
+          "recall": 0.951509090451498,
+          "f1-score": 0.9557607548518998,
+          "support": 4535.0
+        },
+        "weighted avg": {
+          "precision": 0.9619761603249827,
+          "recall": 0.9620727673649394,
+          "f1-score": 0.9618885288210677,
+          "support": 4535.0
+        }
+      }
+    }
+  },
+  "model_file": "analyzer/ml_models/scam_classifier.joblib"
+}

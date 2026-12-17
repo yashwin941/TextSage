@@ -1,0 +1,378 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Detector — TextSage</title>
+    <link rel="stylesheet" href="{% static 'analyzer/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                        <line x1="9" y1="9" x2="9.01" y2="9"/>
+                        <line x1="15" y1="9" x2="15.01" y2="9"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title-row">
+                        <h1 class="brand-name">TextSage</h1>
+                        <span class="brand-badge">Emotion Detector</span>
+                    </div>
+                    <p class="brand-subtitle">
+                        Transformer-Based Multi-Label Emotion Detection
+                    </p>
+                </div>
+            </div>
+
+            <nav class="header-nav" aria-label="Primary navigation">
+                <a href="{% url 'analyzer:index' %}" class="nav-link">Text Analyzer</a>
+                <a href="{% url 'analyzer:scam_detector' %}" class="nav-link">Scam &amp; Phishing Detector</a>
+                <a href="{% url 'analyzer:sentiment_analyzer' %}" class="nav-link">Sentiment Analyzer</a>
+                <a href="{% url 'analyzer:emotion_detector' %}" class="nav-link nav-link-active">Emotion Detector</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content"
+          data-has-submitted="{% if has_submitted %}true{% else %}false{% endif %}"
+          data-reset-url="{% url 'analyzer:emotion_detector' %}">
+
+        <section class="card input-card" aria-labelledby="emotion-input-heading">
+            <div class="card-header">
+                <div>
+                    <h2 id="emotion-input-heading" class="card-title">
+                        Analyze Text Emotions
+                    </h2>
+                    <p class="card-description">
+                        Enter a sentence, message, review, or paragraph to identify
+                        the emotions expressed using a locally running RoBERTa model.
+                    </p>
+                </div>
+            </div>
+
+            <form method="post"
+                  action="{% url 'analyzer:emotion_detector' %}"
+                  class="analyzer-form"
+                  id="emotion-form">
+
+                {% csrf_token %}
+
+                <div class="textarea-wrapper">
+                    <label for="text-input" class="sr-only">
+                        Text to analyze for emotions
+                    </label>
+
+                    <textarea
+                        id="text-input"
+                        name="text"
+                        rows="7"
+                        class="text-input"
+                        placeholder="Enter text here... (e.g., I worked really hard for this achievement, and I am so happy and proud!)"
+                    >{{ input_text }}</textarea>
+                </div>
+
+                <div class="form-footer">
+                    <div class="char-counter" aria-live="polite">
+                        <span id="char-count">{{ input_text|length }}</span> characters
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" id="clear-btn" class="btn btn-secondary">
+                            Clear
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            Detect Emotions
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        {% if resource_error %}
+            <section class="card notice-card notice-warning" role="alert">
+                <h2 class="notice-title">Emotion Model Unavailable</h2>
+                <p class="notice-text">{{ resource_error }}</p>
+            </section>
+
+        {% elif is_empty_submission %}
+            <section class="card notice-card notice-warning" role="alert">
+                <h2 class="notice-title">No text provided</h2>
+                <p class="notice-text">
+                    Please enter some text above, then click
+                    <strong>Detect Emotions</strong>.
+                </p>
+            </section>
+
+        {% elif not has_submitted %}
+            <section class="card notice-card notice-info" id="empty-state">
+                <h2 class="notice-title">Ready to detect emotions</h2>
+                <p class="notice-text">
+                    Submit text to identify its primary emotion, secondary emotions,
+                    ranked emotion scores, and the underlying GoEmotions signals.
+                </p>
+            </section>
+        {% endif %}
+
+        {% if result and result.primary_emotion %}
+
+            <!-- Primary Emotion -->
+            <section class="stats-section" aria-labelledby="primary-emotion-heading">
+                <h2 id="primary-emotion-heading" class="section-heading">
+                    Emotion Analysis Result
+                </h2>
+
+                <div class="card emotion-primary-card">
+                    <span class="stat-label">Primary Detected Emotion</span>
+                    <div class="emotion-primary-name">
+                        {{ result.primary_emotion.emotion }}
+                    </div>
+                    <div class="emotion-primary-score">
+                        {{ result.primary_emotion.confidence }}%
+                        <span>model score</span>
+                    </div>
+                    <p class="section-note">
+                        Strongest underlying signal:
+                        <strong>{{ result.primary_emotion.driven_by }}</strong>
+                    </p>
+                </div>
+            </section>
+
+            <!-- Seven Emotion Scores -->
+            <section class="card result-card" aria-labelledby="emotion-ranking-heading">
+                <div class="card-header">
+                    <h2 id="emotion-ranking-heading" class="card-title">
+                        Seven-Category Emotion Distribution
+                    </h2>
+                    <span class="count-pill">28 GoEmotions Labels</span>
+                </div>
+
+                <p class="section-note">
+                    Each score represents the model's sigmoid output for the
+                    strongest underlying label in that category. Scores are
+                    independent and do not need to add up to 100%.
+                </p>
+
+                <div class="emotion-score-list">
+                    {% for item in result.ranked_emotions %}
+                        <div class="emotion-score-item">
+                            <div class="dist-label-row">
+                                <span>
+                                    <strong>{{ item.emotion }}</strong>
+                                    {% if item.emotion == result.primary_emotion.emotion %}
+                                        <span class="count-pill">Primary</span>
+                                    {% endif %}
+                                </span>
+                                <span>{{ item.confidence }}%</span>
+                            </div>
+
+                            <div class="prob-bar-track emotion-bar-track">
+                                <div class="prob-bar-fill emotion-bar-fill"
+                                     role="img"
+                                     aria-label="{{ item.emotion }} score {{ item.confidence }}%"
+                                     style="width: {{ item.confidence }}%;">
+                                </div>
+                            </div>
+
+                            <p class="emotion-signal-note">
+                                Main signal: {{ item.driven_by }}
+                            </p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- Secondary Emotions and Explanation -->
+            <div class="dashboard-grid">
+
+                <section class="card result-card"
+                         aria-labelledby="secondary-emotions-heading">
+                    <div class="card-header">
+                        <h2 id="secondary-emotions-heading" class="card-title">
+                            Secondary Emotions
+                        </h2>
+                        <span class="count-pill">
+                            {{ result.secondary_emotions|length }} detected
+                        </span>
+                    </div>
+
+                    {% if result.secondary_emotions %}
+                        <div class="emotion-secondary-list">
+                            {% for item in result.secondary_emotions %}
+                                <div class="emotion-secondary-item">
+                                    <strong>{{ item.emotion }}</strong>
+                                    <span>{{ item.confidence }}%</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="muted-empty">
+                            No additional emotion category crossed the
+                            20% secondary detection threshold.
+                        </p>
+                    {% endif %}
+                </section>
+
+                <section class="card result-card"
+                         aria-labelledby="emotion-explanation-heading">
+                    <div class="card-header">
+                        <h2 id="emotion-explanation-heading" class="card-title">
+                            Model Explanation
+                        </h2>
+                        <span class="count-pill">RoBERTa + ONNX</span>
+                    </div>
+
+                    <p class="notice-text">{{ result.explanation }}</p>
+
+                    {% if result.was_truncated %}
+                        <p class="section-note">
+                            The input exceeded the model's 512-token limit and
+                            was truncated before analysis.
+                        </p>
+                    {% endif %}
+                </section>
+            </div>
+
+            <!-- Underlying Emotion Signals -->
+            <section class="card result-card"
+                     aria-labelledby="raw-predictions-heading">
+                <div class="card-header">
+                    <h2 id="raw-predictions-heading" class="card-title">
+                        Underlying GoEmotions Signals
+                    </h2>
+                    <span class="count-pill">
+                        {{ result.raw_predictions|length }} displayed
+                    </span>
+                </div>
+
+                <p class="section-note">
+                    These are the original labels predicted by the model before
+                    they are grouped into the seven target categories.
+                </p>
+
+                <div class="emotion-score-list">
+                    {% for item in result.raw_predictions %}
+                        <div class="emotion-score-item">
+                            <div class="dist-label-row">
+                                <span>
+                                    <strong>{{ item.raw_label|title }}</strong>
+                                    <span class="distance-tag">
+                                        {{ item.target_emotion }}
+                                    </span>
+                                </span>
+                                <span>{{ item.confidence }}%</span>
+                            </div>
+
+                            <div class="prob-bar-track">
+                                <div class="prob-bar-fill emotion-bar-fill"
+                                     style="width: {{ item.confidence }}%;">
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- Contributing Labels -->
+            <section class="card result-card"
+                     aria-labelledby="contributing-signals-heading">
+                <div class="card-header">
+                    <h2 id="contributing-signals-heading" class="card-title">
+                        Contributing Emotion Labels
+                    </h2>
+                </div>
+
+                <p class="section-note">
+                    The following original labels contributed to each of the
+                    seven grouped categories. Labels below 5% are omitted here.
+                </p>
+
+                <div class="dashboard-grid">
+                    {% for item in result.ranked_emotions %}
+                        <div class="emotion-contribution-group">
+                            <h3 class="cues-subheading">
+                                {{ item.emotion }}
+                            </h3>
+
+                            {% if item.contributing_sublabels %}
+                                <div class="cue-list">
+                                    {% for label in item.contributing_sublabels %}
+                                        <span class="suggestion-chip">
+                                            {{ label.label }}
+                                            <span class="distance-tag">
+                                                {{ label.confidence }}%
+                                            </span>
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="muted-empty">
+                                    No underlying label reached 5%.
+                                </p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- Methodology and Disclaimer -->
+            <section class="card result-card"
+                     aria-labelledby="emotion-method-heading">
+                <div class="card-header">
+                    <h2 id="emotion-method-heading" class="card-title">
+                        How Emotion Detection Works
+                    </h2>
+                </div>
+
+                <ul class="bullet-list">
+                    <li>
+                        Text is tokenized using the model's RoBERTa tokenizer.
+                    </li>
+                    <li>
+                        An INT8 quantized transformer model processes the text
+                        locally through ONNX Runtime.
+                    </li>
+                    <li>
+                        Sigmoid activation produces independent scores for
+                        28 original GoEmotions labels.
+                    </li>
+                    <li>
+                        The strongest score within each group is used to
+                        represent its corresponding target emotion.
+                    </li>
+                    <li>
+                        The seven target categories are Joy, Sadness, Anger,
+                        Fear, Love, Surprise, and Neutral.
+                    </li>
+                </ul>
+
+                <p class="section-note">
+                    Emotion predictions are estimates, not definitive judgments
+                    about a person's actual feelings. The model may misinterpret
+                    sarcasm, context, mixed emotions, and domain-specific language.
+                </p>
+            </section>
+
+        {% endif %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>
+                TextSage &mdash; NLP Text Analyzer, Scam Detector,
+                Sentiment Analyzer &amp; Emotion Detector
+            </p>
+        </div>
+    </footer>
+
+    <script src="{% static 'analyzer/script.js' %}"></script>
+</body>
+</html>

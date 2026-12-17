@@ -19,3 +19,18 @@ db.sqlite3
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Downloaded datasets (reproducible via training/prepare_dataset.py)
+datasets/raw/
+datasets/*.csv
+# Hugging Face cache
+analyzer/ml_models/emotion_model/.cache/
+
+# Large ONNX model (download separately during setup)
+analyzer/ml_models/emotion_model/onnx/model_quantized.onnx
+
+# Generated training dataset
+datasets/combined_messages.csv
+
+# Temporary project structure file
+structure.txt

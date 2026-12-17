@@ -1,0 +1,23 @@
+{
+  "sources": {
+    "uci_sms_spam": {
+      "url": "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
+      "raw_rows": 5572,
+      "retained_rows": 5158
+    },
+    "phishing_email_dataset": {
+      "url": "https://huggingface.co/datasets/zefang-liu/phishing-email-dataset/resolve/main/Phishing_Email.csv",
+      "raw_rows": 18650,
+      "retained_rows": 17513
+    }
+  },
+  "raw_total_rows": 24222,
+  "conflicting_texts_removed": 1,
+  "duplicate_rows_removed": 999,
+  "final_rows": 22671,
+  "label_distribution": {
+    "legitimate_0": 15493,
+    "suspicious_1": 7178
+  },
+  "output_csv": "datasets/combined_messages.csv"
+}

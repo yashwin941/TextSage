@@ -1,0 +1,221 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scam &amp; Phishing Detector — TextSage</title>
+    <link rel="stylesheet" href="{% static 'analyzer/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M12 8v4"/>
+                        <path d="M12 16h.01"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title-row">
+                        <h1 class="brand-name">TextSage</h1>
+                        <span class="brand-badge">Scam &amp; Phishing Detector</span>
+                    </div>
+                    <p class="brand-subtitle">ML-Based SMS, WhatsApp &amp; Email Safety Analyzer</p>
+                </div>
+            </div>
+            <nav class="header-nav" aria-label="Primary navigation">
+                <a href="{% url 'analyzer:index' %}" class="nav-link">Text Analyzer</a>
+                <a href="{% url 'analyzer:scam_detector' %}" class="nav-link nav-link-active">Scam &amp; Phishing Detector</a>
+                <a href="{% url 'analyzer:sentiment_analyzer' %}" class="nav-link">Sentiment Analyzer</a>
+                <a href="{% url 'analyzer:emotion_detector' %}" class="nav-link">Emotion Detector</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content" data-has-submitted="{% if has_submitted %}true{% else %}false{% endif %}" data-reset-url="{% url 'analyzer:scam_detector' %}">
+        <!-- Input Section -->
+        <section class="card input-card" aria-labelledby="scam-input-heading">
+            <div class="card-header">
+                <div>
+                    <h2 id="scam-input-heading" class="card-title">Analyze a Message for Scam or Phishing Risk</h2>
+                    <p class="card-description">Paste an SMS, WhatsApp message, or email text below to estimate spam/phishing probability, inspect suspicious signals, and view safety guidance.</p>
+                </div>
+            </div>
+
+            <form method="post" action="{% url 'analyzer:scam_detector' %}" class="analyzer-form" id="scam-analyzer-form">
+                {% csrf_token %}
+
+                <div class="channel-row">
+                    <label for="channel-select" class="channel-label">Message Source:</label>
+                    <select id="channel-select" name="channel" class="channel-select">
+                        <option value="general" {% if selected_channel == 'general' %}selected{% endif %}>General / Any</option>
+                        <option value="sms" {% if selected_channel == 'sms' %}selected{% endif %}>SMS Message</option>
+                        <option value="whatsapp" {% if selected_channel == 'whatsapp' %}selected{% endif %}>WhatsApp Message</option>
+                        <option value="email" {% if selected_channel == 'email' %}selected{% endif %}>Email Text</option>
+                    </select>
+                </div>
+
+                <div class="textarea-wrapper">
+                    <label for="text-input" class="sr-only">Message text to inspect</label>
+                    <textarea
+                        id="text-input"
+                        name="text"
+                        rows="7"
+                        class="text-input"
+                        placeholder="Paste suspicious or normal SMS, WhatsApp, or email text here... (e.g., URGENT: Your account is suspended. Verify KYC and OTP at http://bit.ly/verify-now)"
+                    >{{ input_text }}</textarea>
+                </div>
+
+                <div class="form-footer">
+                    <div class="char-counter" aria-live="polite">
+                        <span id="char-count">{{ input_text|length }}</span> characters
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" id="clear-btn" class="btn btn-secondary">Clear</button>
+                        <button type="submit" class="btn btn-primary">Check Message Safety</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        {% if is_empty_submission %}
+            <section class="card notice-card notice-warning" role="alert">
+                <h2 class="notice-title">No message provided</h2>
+                <p class="notice-text">Please paste or type an SMS, WhatsApp, or email message above, then click <strong>Check Message Safety</strong>.</p>
+            </section>
+        {% elif not has_submitted %}
+            <section class="card notice-card notice-info" id="empty-state">
+                <h2 class="notice-title">Ready to evaluate message safety</h2>
+                <p class="notice-text">Submit a message above to see an estimated spam/phishing probability, suspicious keywords and patterns, plain-language explanations, and safety recommendations. All outputs are probabilistic estimates and never a guarantee of safety.</p>
+            </section>
+        {% endif %}
+
+        {% if result %}
+            <!-- Mandatory Estimate Disclaimer -->
+            <section class="card notice-card notice-estimate" role="note" aria-label="Prediction disclaimer">
+                <p class="notice-text">{{ result.disclaimer }}</p>
+            </section>
+
+            <!-- Summary Metrics -->
+            <section class="stats-section" aria-labelledby="safety-summary-heading">
+                <h2 id="safety-summary-heading" class="section-heading">Estimated Risk Assessment</h2>
+                <div class="stats-grid">
+                    <div class="card stat-card">
+                        <span class="stat-label">Estimated Classification</span>
+                        <span class="stat-value stat-value-sm {% if result.classification == 'Suspicious' %}text-danger{% else %}text-success{% endif %}">
+                            {{ result.classification }}
+                        </span>
+                    </div>
+                    <div class="card stat-card">
+                        <span class="stat-label">Risk Level</span>
+                        <span class="stat-value stat-value-sm">
+                            <span class="risk-pill {% if result.risk_level == 'High Risk' %}risk-high{% elif result.risk_level == 'Moderate Risk' %}risk-moderate{% else %}risk-low{% endif %}">
+                                {{ result.risk_level }}
+                            </span>
+                        </span>
+                    </div>
+                    <div class="card stat-card">
+                        <span class="stat-label">Spam / Phishing Probability</span>
+                        <span class="stat-value">{{ result.suspicious_probability }}%</span>
+                        <div class="prob-bar-track" aria-hidden="true">
+                            <div class="prob-bar-fill {% if result.risk_level == 'High Risk' %}bar-high{% elif result.risk_level == 'Moderate Risk' %}bar-moderate{% else %}bar-low{% endif %}" style="width: {{ result.suspicious_probability }}%;"></div>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <span class="stat-label">ML Classifier</span>
+                        <span class="stat-value stat-value-sm">{{ model_display_name|default:"Logistic Regression" }}</span>
+                        {% if selected_metrics.test_f1_score %}
+                            <span class="stat-meta">Test F1: {{ selected_metrics.test_f1_score }} &middot; AUC: {{ selected_metrics.test_roc_auc }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+
+            <div class="dashboard-grid">
+                <!-- Explanation Section -->
+                <section class="card result-card" aria-labelledby="explanation-heading">
+                    <div class="card-header">
+                        <h2 id="explanation-heading" class="card-title">Why This Result Was Generated</h2>
+                        <span class="count-pill">{{ result.explanations|length }} reason{{ result.explanations|length|pluralize }}</span>
+                    </div>
+                    <ul class="bullet-list">
+                        {% for reason in result.explanations %}
+                            <li>{{ reason }}</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+                <!-- Safety Recommendations Section -->
+                <section class="card result-card" aria-labelledby="recommendations-heading">
+                    <div class="card-header">
+                        <h2 id="recommendations-heading" class="card-title">Safety Recommendations</h2>
+                        <span class="count-pill">{{ result.recommendations|length }} tip{{ result.recommendations|length|pluralize }}</span>
+                    </div>
+                    <ul class="bullet-list recommendation-list">
+                        {% for tip in result.recommendations %}
+                            <li>{{ tip }}</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+                <!-- Suspicious Keywords (TF-IDF + Classifier Weights) -->
+                <section class="card result-card" aria-labelledby="terms-heading">
+                    <div class="card-header">
+                        <h2 id="terms-heading" class="card-title">Suspicious Words &amp; Phrases (ML Signals)</h2>
+                        <span class="count-pill">{{ result.suspicious_terms|length }} signal{{ result.suspicious_terms|length|pluralize }}</span>
+                    </div>
+                    <p class="section-note">Words and bigrams in your message that pushed the TF-IDF classifier toward a suspicious score:</p>
+                    {% if result.suspicious_terms %}
+                        <div class="term-chip-list">
+                            {% for item in result.suspicious_terms %}
+                                <span class="term-chip">
+                                    {{ item.term }}
+                                    <span class="distance-tag">+{{ item.weight }}</span>
+                                </span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="muted-empty">No strong spam/phishing keywords were weighted positively by the ML model in this text.</p>
+                    {% endif %}
+                </section>
+
+                <!-- Detected Structural Patterns -->
+                <section class="card result-card" aria-labelledby="patterns-heading">
+                    <div class="card-header">
+                        <h2 id="patterns-heading" class="card-title">Suspicious Patterns Detected</h2>
+                        <span class="count-pill">{{ result.detected_patterns|length }} pattern{{ result.detected_patterns|length|pluralize }}</span>
+                    </div>
+                    {% if result.detected_patterns %}
+                        <ul class="spell-list">
+                            {% for pattern in result.detected_patterns %}
+                                <li class="spell-item">
+                                    <div class="pattern-title">{{ pattern.category }}</div>
+                                    <p class="pattern-desc">{{ pattern.description }}</p>
+                                    <div class="token-list">
+                                        {% for match in pattern.matches %}
+                                            <span class="misspelled-badge">{{ match }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="muted-empty">No rule-based phishing patterns (URLs, urgency bait, OTP/credential prompts, or financial lures) were matched.</p>
+                    {% endif %}
+                </section>
+            </div>
+        {% endif %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>TextSage &mdash; NLP Text Analyzer &amp; Scam/Phishing Message Detector</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'analyzer/script.js' %}"></script>
+</body>
+</html>
